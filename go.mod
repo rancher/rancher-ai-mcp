@@ -1,6 +1,6 @@
 module github.com/rancher/rancher-ai-mcp
 
-go 1.27.4
+go 1.27.5
 
 // required for rancher/rancher pkg/apis
 // will need to be bumped alongside the rancher/rancher/pkg/apis
