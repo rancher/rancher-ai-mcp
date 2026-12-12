@@ -15,7 +15,7 @@ require (
 	github.com/MicahParks/keyfunc/v3 v3.8.2
 	github.com/evanphx/json-patch/v5 v5.9.11
 	github.com/golang-jwt/jwt/v5 v5.4.0
-	github.com/google/jsonschema-go v0.4.3
+	github.com/google/jsonschema-go v0.4.4
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/rancher/dynamiclistener v0.9.0
 	github.com/rancher/fleet v0.16.0
