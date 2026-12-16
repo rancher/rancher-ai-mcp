@@ -68,6 +68,11 @@ var K8sKindsToGVRs = map[string]schema.GroupVersionResource{
 	"networkpolicy": {Group: "networking.k8s.io", Version: "v1", Resource: "networkpolicies"},
 	"ingressclass":  {Group: "networking.k8s.io", Version: "v1", Resource: "ingressclasses"},
 
+	// --- Istio Networking Resources (Group: "networking.istio.io") ---
+	"gateway":         {Group: "networking.istio.io", Version: "v1", Resource: "gateways"},
+	"virtualservice":  {Group: "networking.istio.io", Version: "v1", Resource: "virtualservices"},
+	"destinationrule": {Group: "networking.istio.io", Version: "v1", Resource: "destinationrules"},
+
 	// --- Autoscaling Resources (Group: "autoscaling") ---
 	"horizontalpodautoscaler": {Group: "autoscaling", Version: "v2", Resource: "horizontalpodautoscalers"},
 	"vpa":                     {Group: "autoscaling.k8s.io", Version: "v1", Resource: "verticalpodautoscalers"}, // Note: VPA is separate group
