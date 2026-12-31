@@ -1,6 +1,8 @@
 package core
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -13,6 +15,7 @@ import (
 	"k8s.io/client-go/rest"
 
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	dynamicfake "k8s.io/client-go/dynamic/fake"
 
@@ -103,5 +106,19 @@ func TestListClusters(t *testing.T) {
 }`
 		text := result.Content[0].(*mcp.TextContent).Text
 		assert.JSONEq(t, expectedResult, text)
+	})
+
+	t.Run("forbidden with an empty response body", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
+			writer.WriteHeader(http.StatusForbidden)
+		}))
+		defer server.Close()
+
+		rancher, err := client.NewClientWithURL(true, server.URL)
+		require.NoError(t, err)
+
+		_, _, err = NewTools(rancher, true).listClusters(t.Context(), &mcp.CallToolRequest{}, struct{}{})
+		require.True(t, apierrors.IsForbidden(err))
+		assert.ErrorContains(t, err, "list clusters")
 	})
 }

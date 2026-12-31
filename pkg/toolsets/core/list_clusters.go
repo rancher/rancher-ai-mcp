@@ -9,6 +9,7 @@ import (
 	"github.com/rancher/rancher-ai-mcp/pkg/converter"
 	"github.com/rancher/rancher-ai-mcp/pkg/response"
 	"go.uber.org/zap"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 )
 
 var zapListClusters = zap.String("tool", "listClusters")
@@ -23,6 +24,11 @@ func (t *Tools) listClusters(ctx context.Context, toolReq *mcp.CallToolRequest, 
 		Token:   middleware.Token(ctx),
 	})
 	if err != nil {
+		if status, ok := err.(apierrors.APIStatus); ok && err.Error() == "" && apierrors.IsForbidden(err) {
+			details := status.Status()
+			details.Message = "permission denied: cannot list clusters"
+			err = &apierrors.StatusError{ErrStatus: details}
+		}
 		zap.L().Error("failed to list clusters", zapListClusters, zap.Error(err))
 		return nil, nil, err
 	}
