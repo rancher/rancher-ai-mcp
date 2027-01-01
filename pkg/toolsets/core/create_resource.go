@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/rancher/rancher-ai-mcp/internal/middleware"
@@ -28,9 +27,14 @@ type createKubernetesResourceParams struct {
 func (t *Tools) createKubernetesResource(ctx context.Context, toolReq *mcp.CallToolRequest, params createKubernetesResourceParams) (*mcp.CallToolResult, any, error) {
 	zap.L().Debug("createKubernetesResource called")
 
+	gvr, err := converter.GVRForKind(params.Kind)
+	if err != nil {
+		return nil, nil, err
+	}
+
 	resourceInterface, err := t.client.GetResourceInterface(
 		ctx, middleware.Token(ctx),
-		params.Namespace, params.Cluster, converter.K8sKindsToGVRs[strings.ToLower(params.Kind)])
+		params.Namespace, params.Cluster, gvr)
 	if err != nil {
 		return nil, nil, err
 	}
