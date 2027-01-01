@@ -70,6 +70,12 @@ func TestGetResource(t *testing.T) {
 			requestURL:    fakeUrl,
 			expectedError: `pods "rancher" not found`,
 		},
+		"get resource of a kind the server does not know": {
+			params:        resourceParams{Name: "rancher", Kind: "Widget", Namespace: "default", Cluster: "local"},
+			fakeDynClient: dynamicfake.NewSimpleDynamicClient(scheme()),
+			requestURL:    fakeUrl,
+			expectedError: `unsupported kind "Widget"`,
+		},
 	}
 
 	for name, tt := range tests {

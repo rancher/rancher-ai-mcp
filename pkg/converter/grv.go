@@ -1,6 +1,9 @@
 package converter
 
 import (
+	"fmt"
+	"strings"
+
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
@@ -201,4 +204,17 @@ var K8sKindsToGVRs = map[string]schema.GroupVersionResource{
 	CAPIMachineResourceKind:           {Group: CAPIGroup, Version: "", Resource: "machines"},
 	CAPIMachineSetResourceKind:        {Group: CAPIGroup, Version: "", Resource: "machinesets"},
 	CAPIMachineDeploymentResourceKind: {Group: CAPIGroup, Version: "", Resource: "machinedeployments"},
+}
+
+// GVRForKind returns the GroupVersionResource of a kind, which is matched case-insensitively.
+// It returns an error for a kind that is not in K8sKindsToGVRs: the zero GroupVersionResource
+// must never reach a dynamic client, which would list the API root and report no resources
+// instead of failing.
+func GVRForKind(kind string) (schema.GroupVersionResource, error) {
+	gvr, ok := K8sKindsToGVRs[strings.ToLower(kind)]
+	if !ok {
+		return schema.GroupVersionResource{}, fmt.Errorf("unsupported kind %q: this server only knows a fixed list of kinds, and the resource may still exist in the cluster", kind)
+	}
+
+	return gvr, nil
 }

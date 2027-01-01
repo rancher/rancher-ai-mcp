@@ -466,3 +466,26 @@ func TestListKubernetesResourcesKubeVirt(t *testing.T) {
 		})
 	}
 }
+
+// A kind that is not in converter.K8sKindsToGVRs must be an error, with or without a namespace:
+// it used to be listed at the API root, which answers with no items.
+func TestListKubernetesResourcesUnknownKind(t *testing.T) {
+	fakeToken := "fakeToken"
+
+	for name, namespace := range map[string]string{"all namespaces": "", "one namespace": "default"} {
+		t.Run(name, func(t *testing.T) {
+			c := &client.Client{
+				DynClientCreator: func(*rest.Config) (dynamic.Interface, error) {
+					return dynamicfake.NewSimpleDynamicClient(runtime.NewScheme()), nil
+				},
+			}
+			tools := NewTools(test.WrapClient(c, fakeToken), false)
+
+			result, _, err := tools.listKubernetesResources(middleware.WithToken(t.Context(), fakeToken), test.NewCallToolRequest(""),
+				listKubernetesResourcesParams{Kind: "Widget", Namespace: namespace, Cluster: "local"})
+
+			require.ErrorContains(t, err, `unsupported kind "Widget"`)
+			assert.Nil(t, result)
+		})
+	}
+}
